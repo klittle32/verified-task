@@ -1,0 +1,14 @@
+# eval run outputs — derived, regenerable, can be large
+workspace/
+
+# macOS
+.DS_Store
+
+# python (for any helper scripts)
+__pycache__/
+*.pyc
+*.egg-info/
+
+# secrets, if any
+.env
+.env.local

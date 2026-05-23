@@ -1,0 +1,93 @@
+---
+name: verified-task
+description: |
+  Execute a task with automated verification. Classifies the goal, builds the cheapest possible verifier (deterministic test, regex/command check, LLM judge, or a hybrid of these), runs the work, and iterates until the verifier passes or a hard cap is hit. Use when a task has a checkable success criterion and you want confidence the output actually meets it — e.g. "write a function that does X", "draft a 3-sentence email", "summarize this in under 100 words and keep a warm tone", "produce JSON matching this schema".
+---
+
+# verified-task
+
+Do a task with built-in verification. Classify how the goal should be checked, write the verifier *before* doing the work, then iterate until it passes.
+
+## Steps (in order)
+
+### 1. Classify the verifier type
+
+Read the user's goal. Pick one:
+
+- **deterministic** — exact outputs, structured data, function behavior, file contents, regex-checkable patterns, length/count limits, schema validation, command exit codes
+- **subjective** — tone, clarity, conciseness, aesthetic judgment, "is this good", "does this explain X well"
+- **hybrid** — both apply (most real goals are this)
+
+State the classification briefly so the user can correct you if it's wrong.
+
+### 2. Write the verifier BEFORE doing the work
+
+**Deterministic verifier:** write the check as code or a one-line command (`pytest`, `grep`, `jq`, `wc`, `jsonschema`, etc.). Then **sanity-check it**: run it against a deliberately-wrong output. If it doesn't fail, the verifier is broken — fix it before proceeding. This step is non-negotiable; a verifier that always passes is worse than no verifier.
+
+**LLM judge:** write a rubric prompt with explicit 1-5 anchors (what does a 1 look like, what does a 5 look like). Require compact, parseable output (a single digit, or e.g. `4,5` for multi-dimension rubrics). Default threshold: 4+.
+
+**Spawn a separate subagent to grade — this is the default, not the exception.** Use the Agent tool (typically `subagent_type: "general-purpose"`) and pass the judge ONLY:
+  - the artifact to be graded
+  - the rubric and required output format
+
+Do NOT pass the original goal in a leading way, your reasoning, or your prior attempts. The judge should grade the artifact, not the journey. A fresh context is what makes the judge honest — self-judging in the worker's context is consistently lenient, because the same blind spot that produced a flaw also hides it.
+
+Fall back to inline self-judging only when the task is genuinely trivial and the cost of a subagent isn't worth it. When you do fall back, say so explicitly in your output ("self-judged, not independently verified") so the user knows.
+
+**Hybrid:** write both. Require both to pass.
+
+State the verifier explicitly to the user so they can see what "done" means before you start working.
+
+### 3. Iterate
+
+Up to 3 attempts:
+
+1. Produce output (or revise based on the previous failure)
+2. Run the verifier(s)
+3. All pass → return
+4. Any fail → note the specific failure mode, revise, retry
+
+### 4. Return
+
+- **Pass:** the result plus a one-line note ("verified: 3/3 tests pass + judge 4/5")
+- **Cap hit:** the best attempt plus an explicit "did not verify: <reason>" — never silently return unverified output as if it were verified
+
+## Rules
+
+- The verifier is **locked** once written. Never edit the verifier to make the output pass. If the verifier is wrong, stop and tell the user — don't quietly fix it mid-loop.
+- Cap at 3 iterations. No exceptions. If 3 isn't enough, the goal probably needs human input.
+- Prefer deterministic verifiers when possible — they're free, fast, and don't drift between runs.
+- If no verifier can reasonably be written (truly subjective goal with no rubric), say so explicitly and proceed with a clear caveat. Don't fake verification.
+- LLM judges run in a separate subagent by default. Inline self-judging is a fallback for trivial tasks only, and must be flagged explicitly in the output.
+
+## Example walkthrough
+
+Goal: *"write a Python function that returns the median of a list, with a docstring under 30 words explaining the algorithm"*
+
+**Classify:** hybrid — correctness + word count are deterministic; "explains the algorithm" is subjective.
+
+**Verifier:**
+
+```python
+# test_median.py
+from solution import median
+assert median([1,2,3]) == 2
+assert median([1,2,3,4]) == 2.5
+assert median([5]) == 5
+doc = median.__doc__ or ""
+assert len(doc.split()) <= 30, f"docstring too long: {len(doc.split())} words"
+```
+
+Plus judge — spawned as a separate subagent via the Agent tool, passed only the function code and this rubric:
+
+> *"You are grading a Python docstring. Rate 1-5: does this docstring clearly explain how the median is computed? 1 = missing or misleading, 3 = vague but not wrong, 5 = clear and accurate. Respond with one digit and nothing else."*
+
+Threshold 4.
+
+**Sanity-check:** write a broken median that returns `lst[0]`. Tests fail. ✓
+
+**Iterate:**
+- Attempt 1: 38-word docstring → fails word count
+- Attempt 2: 27-word docstring → all tests pass, judge returns 4 → ✓
+
+**Return:** *"Verified: 3/3 behavior tests pass, docstring 27 words, clarity 4/5."* + the code.
