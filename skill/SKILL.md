@@ -26,13 +26,13 @@ State the classification briefly so the user can correct you if it's wrong.
 
 **LLM judge:** write a rubric prompt with explicit 1-5 anchors (what does a 1 look like, what does a 5 look like). The judge must return only a JSON object — `{"score": N}` for a single dimension, or `{"dim1": N1, "dim2": N2}` (one key per rubric dimension) for multi-dimension rubrics — with no surrounding text. Parse it back with `json.loads` or equivalent; do not regex out digits. If parsing fails, retry the subagent once with the same input; if the second attempt also fails, do NOT assume pass — surface the raw output to the user with a "judge output unparseable" note. Default threshold: 4+.
 
-**Spawn a separate subagent to grade — this is the default, not the exception.** Use the Agent tool (typically `subagent_type: "general-purpose"`) and pass the judge ONLY:
+**Spawn a separate subagent to grade — always, no exceptions.** Use the Agent tool (typically `subagent_type: "general-purpose"`) and pass the judge ONLY:
   - the artifact to be graded
   - the rubric and required output format
 
 Do NOT pass the original goal in a leading way, your reasoning, or your prior attempts. The judge should grade the artifact, not the journey. A fresh context is what makes the judge honest — self-judging in the worker's context is consistently lenient, because the same blind spot that produced a flaw also hides it.
 
-Fall back to inline self-judging only when the task is genuinely trivial and the cost of a subagent isn't worth it. When you do fall back, say so explicitly in your output ("self-judged, not independently verified") so the user knows.
+A subagent grade burns ~14k tokens. That's the real cost lever — not "subagent vs. inline" (inline is gone) but **judge or no judge.** If a subjective dimension exists that deterministic checks can't capture, spawn the judge. If not, no judge — don't add a permissive subjective layer just to feel thorough. Classifying a task as `deterministic` means *no judge spawned*, not "judge with a permissive rubric."
 
 **Hybrid:** write both. Require both to pass.
 
@@ -58,7 +58,7 @@ Up to 3 attempts:
 - Cap at 3 iterations. No exceptions. If 3 isn't enough, the goal probably needs human input.
 - Prefer deterministic verifiers when possible — they're free, fast, and don't drift between runs.
 - If no verifier can reasonably be written (truly subjective goal with no rubric), say so explicitly and proceed with a clear caveat. Don't fake verification.
-- LLM judges run in a separate subagent by default. Inline self-judging is a fallback for trivial tasks only, and must be flagged explicitly in the output.
+- LLM judges always run in a separate subagent. There is no inline-judge fallback — the cost lever is "judge or no judge," not "subagent vs. inline."
 
 ## Example walkthrough
 

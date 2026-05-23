@@ -60,7 +60,6 @@ The skill works end-to-end. An eval harness (`evals/`) measures the skill agains
 1. **Per-assertion sanity checks** — currently the verifier is sanity-checked with one bad input; each assertion should get its own counterexample so silently-broken sub-checks can't hide behind other failures.
 2. **Calibrate the judge** — before trusting a judge's score, probe it with one obvious-bad and one obvious-good example and confirm the scores diverge. Catches broken rubrics before they affect real results.
 3. **Escalation on non-convergence** — if two consecutive attempts fail the same assertion, surface the question to the user (is the verifier wrong? is the goal unsatisfiable?) rather than reflexively burning attempt 3.
-5. **Acknowledge subagent cost** — a subagent grade burns ~14k tokens; one sentence in the skill so the model uses it deliberately, not reflexively.
 6. **Define "best attempt"** for the cap-hit return path — currently undefined; should be the one with highest sub-scores or that passed the most assertions.
 
 Each ships with before/after eval numbers — that's the harness's job. The per-item design docs live under `plan/`.

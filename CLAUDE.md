@@ -18,7 +18,7 @@ These are load-bearing for the skill's behavior — preserve them when editing `
 
 - **Verifier-first, then locked.** The verifier is written *before* the work and never edited mid-loop to make output pass. If the verifier is wrong, the skill must stop and surface that to the user, not silently patch it.
 - **Sanity-check the verifier** by running it against a deliberately-wrong output before the first real attempt. A verifier that always passes is worse than no verifier.
-- **Independent judging.** LLM judges run in a *separate subagent* (via the Agent tool) with fresh context, given only the artifact and the rubric — not the goal, the reasoning, or prior attempts. Inline self-judging is a fallback for trivial cases only and must be flagged in the output.
+- **Independent judging.** LLM judges always run in a *separate subagent* (via the Agent tool) with fresh context, given only the artifact and the rubric — not the goal, the reasoning, or prior attempts. There is no inline-judge fallback; the cost lever is whether to spawn a judge at all (purely deterministic tasks don't get one).
 - **3-iteration cap.** Past that, return the best attempt with an explicit "did not verify: <reason>" — never ship unverified output as if it were verified.
 - **Routed evaluation.** Classify deterministic vs. subjective vs. hybrid up front; deterministic checks (code/regex/exit codes) are preferred where they apply because they're free, fast, and don't drift.
 
@@ -31,4 +31,4 @@ evals/             # created when the first eval runs (not yet present)
 workspace/         # eval run outputs, gitignored
 ```
 
-`README.md` documents known-but-unimplemented improvements in its "Status and roadmap" section (per-assertion sanity checks, judge calibration, escalation on non-convergence, JSON judge output, etc.). When working on an improvement, check that section first and update it as items land.
+`README.md` documents known-but-unimplemented improvements in its "Status and roadmap" section (per-assertion sanity checks, judge calibration, escalation on non-convergence, etc.). When working on an improvement, check that section first and update it as items land. Per-item design docs live under `plan/`. Shipped items: `#0` (eval harness), `#4` (JSON judge output), `#5` (drop inline-judge fallback).
