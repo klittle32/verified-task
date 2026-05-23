@@ -22,7 +22,7 @@ State the classification briefly so the user can correct you if it's wrong.
 
 ### 2. Write the verifier BEFORE doing the work
 
-**Deterministic verifier:** write the check as code or a one-line command (`pytest`, `grep`, `jq`, `wc`, `jsonschema`, etc.). Then **sanity-check it**: run it against a deliberately-wrong output. If it doesn't fail, the verifier is broken — fix it before proceeding. This step is non-negotiable; a verifier that always passes is worse than no verifier.
+**Deterministic verifier:** write the check as code or a one-line command (`pytest`, `grep`, `jq`, `wc`, `jsonschema`, etc.). Then **sanity-check every assertion**, not just the verifier as a whole: for *each* assertion, write a targeted counterexample — an output that should make *that specific* assertion fire — and run the verifier against it to confirm the right assertion is what fails. Overlap is fine; each assertion only needs to fire *once* under *some* counterexample. If you can't construct a counterexample that targets a given assertion, that assertion is probably vacuous or redundant — stop and surface to the user (`"I can't think of an output that violates assertion X — is it well-formed?"`). Do not silently skip. A whole-verifier check (one bad input, see if anything fails) is the weak version: a silently always-passing assertion will hide behind the working ones until the trap springs on a real attempt — exactly when you needed it to fire.
 
 **LLM judge:** write a rubric prompt with explicit 1-5 anchors (what does a 1 look like, what does a 5 look like). The judge must return only a JSON object — `{"score": N}` for a single dimension, or `{"dim1": N1, "dim2": N2}` (one key per rubric dimension) for multi-dimension rubrics — with no surrounding text. Parse it back with `json.loads` or equivalent; do not regex out digits. If parsing fails, retry the subagent once with the same input; if the second attempt also fails, do NOT assume pass — surface the raw output to the user with a "judge output unparseable" note. Default threshold: 4+.
 
@@ -84,7 +84,7 @@ Plus judge — spawned as a separate subagent via the Agent tool, passed only th
 
 Threshold 4.
 
-**Sanity-check:** write a broken median that returns `lst[0]`. Tests fail. ✓
+**Sanity-check (per assertion):** for each of the 4 assertions, write a targeted counterexample — a broken `lst[0]` stub trips the behavior assertions one by one; a 40-word docstring trips the length assertion (with a correct function so the behavior assertions pass). Run each; confirm the *right* assertion fails. ✓ all 4 assertions discriminate.
 
 **Iterate:**
 - Attempt 1: 38-word docstring → fails word count
