@@ -31,4 +31,4 @@ evals/             # created when the first eval runs (not yet present)
 workspace/         # eval run outputs, gitignored
 ```
 
-`README.md` documents known-but-unimplemented improvements in its "Status and roadmap" section (judge calibration, escalation on non-convergence, best-attempt definition, etc.). When working on an improvement, check that section first and update it as items land. Per-item design docs live under `plan/`. Shipped items: `#0` (eval harness), `#1` (per-assertion sanity), `#4` (JSON judge output), `#5` (drop inline-judge fallback).
+`README.md` documents known-but-unimplemented improvements in its "Status and roadmap" section (escalation on non-convergence, best-attempt definition). When working on an improvement, check that section first and update it as items land. Per-item design docs live under `plan/`. Shipped items: `#0` (eval harness), `#1` (per-assertion sanity), `#2` (judge calibration), `#4` (JSON judge output), `#5` (drop inline-judge fallback).

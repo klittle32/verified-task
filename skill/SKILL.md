@@ -32,7 +32,9 @@ State the classification briefly so the user can correct you if it's wrong.
 
 Do NOT pass the original goal in a leading way, your reasoning, or your prior attempts. The judge should grade the artifact, not the journey. A fresh context is what makes the judge honest — self-judging in the worker's context is consistently lenient, because the same blind spot that produced a flaw also hides it.
 
-A subagent grade burns ~14k tokens. That's the real cost lever — not "subagent vs. inline" (inline is gone) but **judge or no judge.** If a subjective dimension exists that deterministic checks can't capture, spawn the judge. If not, no judge — don't add a permissive subjective layer just to feel thorough. Classifying a task as `deterministic` means *no judge spawned*, not "judge with a permissive rubric."
+**Calibrate the rubric** before using it on real work. Write one *obviously-bad* and one *obviously-good* example for the rubric as a whole. Spawn the judge on each (two subagent calls, same protocol as above). Require coordinated divergence: **all dimensions ≤ 2 on the bad example AND all dimensions ≥ 4 on the good example.** If the scores collide (bad scored 3, good scored 4, etc.), the rubric is broken — stop and surface the raw scores to the user. Don't proceed with an uncalibrated judge. A plausible-looking digit from a vague rubric is not evidence the judge is doing useful work.
+
+A subagent grade burns ~14k tokens. A hybrid task with one rubric across 3 iterations spends ~5 subagent calls per rubric (2 calibration + up to 3 per-iteration grading). That's the real cost lever — not "subagent vs. inline" (inline is gone) but **judge or no judge.** If a subjective dimension exists that deterministic checks can't capture, spawn the judge. If not, no judge — don't add a permissive subjective layer just to feel thorough. Classifying a task as `deterministic` means *no judge spawned*, not "judge with a permissive rubric."
 
 **Hybrid:** write both. Require both to pass.
 
@@ -85,6 +87,8 @@ Plus judge — spawned as a separate subagent via the Agent tool, passed only th
 Threshold 4.
 
 **Sanity-check (per assertion):** for each of the 4 assertions, write a targeted counterexample — a broken `lst[0]` stub trips the behavior assertions one by one; a 40-word docstring trips the length assertion (with a correct function so the behavior assertions pass). Run each; confirm the *right* assertion fails. ✓ all 4 assertions discriminate.
+
+**Calibrate the rubric:** spawn the judge on a known-bad docstring (`"Returns thing."`) → `{"score": 1}` ✓; and on a known-good one (`"Sorts the input and returns the middle value, averaging the two middle values when the length is even."`) → `{"score": 5}` ✓. Divergence good; rubric locked.
 
 **Iterate:**
 - Attempt 1: 38-word docstring → fails word count
