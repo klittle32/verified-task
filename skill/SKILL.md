@@ -47,12 +47,26 @@ Up to 3 attempts:
 1. Produce output (or revise based on the previous failure)
 2. Run the verifier(s)
 3. All pass → return
-4. Any fail → note the specific failure mode, revise, retry
+4. Any fail → record this attempt's score (deterministic assertions passed, judge score per dimension, names of any missing assertions), note the failure mode, revise, retry
+
+Keep the per-attempt records — they're the input to the cap-hit ranking below.
 
 ### 4. Return
 
 - **Pass:** the result plus a one-line note ("verified: 3/3 tests pass + judge 4/5")
-- **Cap hit:** the best attempt plus an explicit "did not verify: <reason>" — never silently return unverified output as if it were verified
+- **Cap hit:** return the *best attempt* with an explicit "did not verify: <reason>" caveat — never silently return unverified output as if it were verified. Best is defined lexicographically: `(deterministic assertions passed DESC, judge score DESC, most_recent)`. Deterministic count dominates because it's objective; judge score breaks subjective ties (especially after rubric calibration); most-recent is the final tiebreaker, encoding the assumption that later attempts incorporate earlier feedback.
+
+  Output a per-attempt summary so the user can see the comparison at a glance:
+
+  ```
+  Did not verify (3 attempts). Returning attempt 2.
+
+  Attempt 1: 1/3 deterministic pass, judge 3/5 [missing: word_count, no_buzzwords]
+  Attempt 2: 2/3 deterministic pass, judge 4/5 [missing: word_count]
+  Attempt 3: 2/3 deterministic pass, judge 2/5 [missing: word_count]
+  ```
+
+  The caveat is the contract — surface the best attempt even in strict mode. Never hide the output; the user decides whether to use it.
 
 ## Rules
 
