@@ -53,10 +53,6 @@ In any Claude Code session, invoke `/verified-task <prompt>`. Examples that exer
 
 The skill states its classification, shows the verifier before doing any work, and reports scores at the end. Existing Claude Code sessions cache the skill list at startup, so edits to `SKILL.md` are picked up by new sessions.
 
-## Status and roadmap
+## Status
 
-The skill works end-to-end. An eval harness (`evals/`) measures the skill against 10 prompts × 3 runs and validates a Sonnet 4.6 judge against hand labels; see `evals/README.md`. Improvements still on deck:
-
-3. **Escalation on non-convergence** — if two consecutive attempts fail the same assertion, surface the question to the user (is the verifier wrong? is the goal unsatisfiable?) rather than reflexively burning attempt 3.
-
-Each ships with before/after eval numbers — that's the harness's job. The per-item design docs live under `plan/`.
+The skill works end-to-end. An eval harness (`evals/`) measures it against 10 prompts × 3 runs and validates a Sonnet 4.6 judge against hand labels; see `evals/README.md`. The seven planned improvements from the original roadmap have all landed — per-item design docs are preserved under `plan/`, and individual commits carry their before/after notes. Future work happens in new plan items rather than this section.

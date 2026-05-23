@@ -51,6 +51,21 @@ Up to 3 attempts:
 
 Keep the per-attempt records — they're the input to the cap-hit ranking below.
 
+**Escalate after attempt 2 if the same check failed both times.** Before producing attempt 3, check whether any specific assertion (by ID, e.g. `A4`) or rubric dimension (by name, e.g. `clarity`) appears as a failure in *both* attempt 1 and attempt 2. Matching is cause-independent — it's the same check that fired, not necessarily the same cause. If found, do NOT silently consume attempt 3. Pause and ask the user:
+
+```
+After 2 attempts, the same check failed both times:
+  - Attempt 1: <check> failed (<specific cause>)
+  - Attempt 2: <check> failed (<specific cause>)
+
+Options:
+  (a) keep trying (consume attempt 3)
+  (b) relax the verifier — propose: <specific change you'd recommend>
+  (c) abort and return the best attempt so far
+```
+
+End your turn after asking and wait for the user's response. If they pick (a), proceed with attempt 3 normally. If (c), skip to step 4 (Return) with the cap-hit path. If (b), apply their relaxation, **re-grade every prior attempt under the new verifier** (deterministic re-runs are free; subjective re-grades cost subagent calls per attempt — the user's authorization implicitly covers that cost), then continue to attempt 3.
+
 ### 4. Return
 
 - **Pass:** the result plus a one-line note ("verified: 3/3 tests pass + judge 4/5")
@@ -70,7 +85,7 @@ Keep the per-attempt records — they're the input to the cap-hit ranking below.
 
 ## Rules
 
-- The verifier is **locked** once written. Never edit the verifier to make the output pass. If the verifier is wrong, stop and tell the user — don't quietly fix it mid-loop.
+- The verifier is **locked for the model** once written — never edit it to make the output pass. If the verifier is wrong, stop and tell the user; don't quietly fix it mid-loop. The user *can* authorize a relaxation via the escalation question above; if they do, acknowledge it explicitly in the final output ("verified after user relaxed assertion X") and re-grade prior attempts under the new verifier so the best-attempt ranking stays fair.
 - Cap at 3 iterations. No exceptions. If 3 isn't enough, the goal probably needs human input.
 - Prefer deterministic verifiers when possible — they're free, fast, and don't drift between runs.
 - If no verifier can reasonably be written (truly subjective goal with no rubric), say so explicitly and proceed with a clear caveat. Don't fake verification.
