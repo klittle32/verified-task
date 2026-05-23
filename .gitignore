@@ -8,6 +8,7 @@ workspace/
 __pycache__/
 *.pyc
 *.egg-info/
+.venv/
 
 # secrets, if any
 .env

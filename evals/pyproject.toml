@@ -1,0 +1,12 @@
+[project]
+name = "verified-task-evals"
+version = "0.1.0"
+description = "Eval harness for the verified-task Claude Code skill."
+requires-python = ">=3.11"
+dependencies = [
+    "anyio>=4.0",
+    "claude-agent-sdk>=0.1",
+]
+
+[tool.uv]
+package = false
