@@ -24,7 +24,7 @@ State the classification briefly so the user can correct you if it's wrong.
 
 **Deterministic verifier:** write the check as code or a one-line command (`pytest`, `grep`, `jq`, `wc`, `jsonschema`, etc.). Then **sanity-check it**: run it against a deliberately-wrong output. If it doesn't fail, the verifier is broken — fix it before proceeding. This step is non-negotiable; a verifier that always passes is worse than no verifier.
 
-**LLM judge:** write a rubric prompt with explicit 1-5 anchors (what does a 1 look like, what does a 5 look like). Require compact, parseable output (a single digit, or e.g. `4,5` for multi-dimension rubrics). Default threshold: 4+.
+**LLM judge:** write a rubric prompt with explicit 1-5 anchors (what does a 1 look like, what does a 5 look like). The judge must return only a JSON object — `{"score": N}` for a single dimension, or `{"dim1": N1, "dim2": N2}` (one key per rubric dimension) for multi-dimension rubrics — with no surrounding text. Parse it back with `json.loads` or equivalent; do not regex out digits. If parsing fails, retry the subagent once with the same input; if the second attempt also fails, do NOT assume pass — surface the raw output to the user with a "judge output unparseable" note. Default threshold: 4+.
 
 **Spawn a separate subagent to grade — this is the default, not the exception.** Use the Agent tool (typically `subagent_type: "general-purpose"`) and pass the judge ONLY:
   - the artifact to be graded
@@ -80,7 +80,7 @@ assert len(doc.split()) <= 30, f"docstring too long: {len(doc.split())} words"
 
 Plus judge — spawned as a separate subagent via the Agent tool, passed only the function code and this rubric:
 
-> *"You are grading a Python docstring. Rate 1-5: does this docstring clearly explain how the median is computed? 1 = missing or misleading, 3 = vague but not wrong, 5 = clear and accurate. Respond with one digit and nothing else."*
+> *"You are grading a Python docstring. Rate 1-5: does this docstring clearly explain how the median is computed? 1 = missing or misleading, 3 = vague but not wrong, 5 = clear and accurate. Respond with exactly `{"score": N}` where N is an integer 1-5. No other text."*
 
 Threshold 4.
 
@@ -88,6 +88,6 @@ Threshold 4.
 
 **Iterate:**
 - Attempt 1: 38-word docstring → fails word count
-- Attempt 2: 27-word docstring → all tests pass, judge returns 4 → ✓
+- Attempt 2: 27-word docstring → all tests pass, judge returns `{"score": 4}` → ✓
 
 **Return:** *"Verified: 3/3 behavior tests pass, docstring 27 words, clarity 4/5."* + the code.

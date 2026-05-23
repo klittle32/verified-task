@@ -55,13 +55,12 @@ The skill states its classification, shows the verifier before doing any work, a
 
 ## Status and roadmap
 
-The skill works end-to-end and has been smoke-tested on email, poem, and tweet tasks. Improvements identified but not yet implemented:
+The skill works end-to-end. An eval harness (`evals/`) measures the skill against 10 prompts × 3 runs and validates a Sonnet 4.6 judge against hand labels; see `evals/README.md`. Improvements still on deck:
 
 1. **Per-assertion sanity checks** — currently the verifier is sanity-checked with one bad input; each assertion should get its own counterexample so silently-broken sub-checks can't hide behind other failures.
 2. **Calibrate the judge** — before trusting a judge's score, probe it with one obvious-bad and one obvious-good example and confirm the scores diverge. Catches broken rubrics before they affect real results.
 3. **Escalation on non-convergence** — if two consecutive attempts fail the same assertion, surface the question to the user (is the verifier wrong? is the goal unsatisfiable?) rather than reflexively burning attempt 3.
-4. **JSON for judge output** — replace `key=value` with `{"dim": N, ...}` so multi-dimension rubrics can be parsed reliably.
 5. **Acknowledge subagent cost** — a subagent grade burns ~14k tokens; one sentence in the skill so the model uses it deliberately, not reflexively.
 6. **Define "best attempt"** for the cap-hit return path — currently undefined; should be the one with highest sub-scores or that passed the most assertions.
 
-Once those land, the natural next step is a proper eval loop comparing the current and improved skill versions on 8–10 realistic prompts. That's the only way to tell whether changes actually move the needle or just sound smart.
+Each ships with before/after eval numbers — that's the harness's job. The per-item design docs live under `plan/`.
