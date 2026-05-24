@@ -45,6 +45,78 @@ Attempt 3: 2/3 deterministic pass, judge 2/5 [missing: word_count]
 
 When two consecutive attempts fail the same check, the skill **pauses before burning attempt 3** and asks whether to keep trying, relax the verifier (with a proposed specific change), or abort.
 
+## Where it fits
+
+The clearest tell that a task fits: you catch yourself thinking *"I'll just eyeball it when it's done."* That eyeballing **is** the verifier — write it down and let the skill enforce it.
+
+A non-exhaustive map of common shapes:
+
+### Code & data (deterministic-heavy — usually no judge)
+
+- **Regex authoring** — *"match IPv4 but reject 256.x.x.x and leading zeros; here are 10 must-match and 10 must-reject examples"*
+- **SQL queries** — verify against an expected result set
+- **Pure functions with gnarly edge cases** — date math, currency parsing, URL canonicalization
+- **Schema-conformant fixtures** — *"generate 50 mock user records matching this JSON schema, realistic email/phone formats, ≥ 5 unique countries"*
+- **Format conversion** — XML→JSON, CSV→Markdown, OpenAPI→TypeScript types (round-trip equality is the verifier)
+- **Migration scripts** — verifier asserts idempotency (run twice, second is a no-op)
+- **Bug fixes from a failing test** — paste the test, iterate until it passes without breaking the rest
+- **Polyfill / port** — verifier compares outputs across both implementations on a shared input set
+
+### Writing with hard constraints (hybrid sweet spot)
+
+- **Commit messages** — imperative mood, under 72 chars, references the right ticket
+- **PR descriptions** — must contain Summary + Test plan sections + design-doc link
+- **Tweet / LinkedIn post** — under N chars, hook in the first line, ends with a question
+- **Conference talk abstract** — exactly 150 words; names audience, takeaway, one concrete example
+- **Job description** — required sections present; no buzzwords from a banned list; judged as inclusive
+- **Resume bullets** — STAR format, action-verb led, contains a quantified outcome
+- **README section** — has Install/Usage/License headers + reads clearly to someone new
+
+### Communications & tone (judge-heavy)
+
+- **Customer support reply** — acknowledges issue, proposes a concrete next step, tone judged "warm, not corporate"
+- **Slack apology** — accountable without grovelling, ≤ 3 sentences
+- **Cold outreach email** — single CTA, under 90 words, mentions one specific thing about the recipient
+- **Status update to your manager** — progress / blockers / next-steps under 100 words, no hedging
+- **Performance-review self-assessment** — specific, quantified, no passive voice
+- **Feedback to a teammate** — situation/behavior/impact structure, tone "candid but kind"
+
+### Transformations & extractions
+
+- **Reading-level rewrite** — Flesch-Kincaid score as the verifier
+- **Translate preserving glossary** — verifier checks specific terms appear untranslated
+- **Legalese → plain English** — judge on clarity, plus a check that every defined term still appears
+- **Field extraction from unstructured text** — verifier re-extracts from the output JSON and compares to a known answer set
+- **Dedupe / categorize a list** — every input gets exactly one label from a fixed set
+- **Prose → bulleted list of exactly N items**, each action-verb led
+
+### Creative with structure
+
+- **Haiku / limerick / sonnet** — syllable counts and rhyme are deterministic; "is it good" is judged
+- **Naming** — N options under M letters, pronounceable, thematically related to X
+- **Headline variants** — each under 60 chars, each containing a verb, scored on punchiness
+
+### Personal / workflow
+
+- **Daily standup** — yesterday / today / blockers under 60 words, no vague verbs like "worked on"
+- **Calendar event titles** — attendees + topic + desired outcome
+- **TODO list rewrite** — each item action-verb-led, scoped to one session, has an acceptance criterion
+- **Goal decomposition** — subtasks ≤ 2 hours each, each with an explicit "done when…" line
+- **Meeting notes** — Decisions, Action items (with owners), Open questions sections
+
+### Compliance-ish
+
+- **Error messages** — specific, actionable, non-blaming (judged); no leaked paths or stack frames (deterministic)
+- **Privacy notice** — required clauses present (regex) + readable (judged)
+- **Accessibility-pass HTML** — every `<img>` has alt, inputs have labels, contrast ratios computed
+
+## Where it's not worth it
+
+- **Pure exploration** — "what do you think of this design?" There's nothing to verify.
+- **Single-shot trivia / lookups** — the verifier is more work than the answer.
+- **Multi-day, multi-file refactors** — the 3-attempt cap and single verifier aren't the right shape; reach for a plan + iterative review.
+- **Anything where you'd struggle to state "done" in one paragraph** — that's a signal you don't yet know what done looks like. The skill will surface this as "can't write a verifier" rather than guess.
+
 ## Why this exists
 
 In normal LLM use, you ask for something and get an answer. Verification — whether the answer actually meets the requirements — is something the human does (or doesn't) after the fact. This skill flips the order: it makes verification the spine of the work, not an afterthought.
