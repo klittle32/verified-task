@@ -10,7 +10,7 @@ The skill is a single markdown file. Drop it into Claude Code's skills directory
 
 ```bash
 mkdir -p ~/.claude/skills/verified-task
-curl -fsSL https://raw.githubusercontent.com/YOUR-GITHUB-USERNAME/verified-task/main/skill/SKILL.md \
+curl -fsSL https://raw.githubusercontent.com/klittle32/verified-task/main/skill/SKILL.md \
   -o ~/.claude/skills/verified-task/SKILL.md
 ```
 
