@@ -4,6 +4,18 @@ A Claude Code skill that does a task **and verifies its own output**: classify t
 
 Use it when you care whether the output actually meets the requirements — not just that it looks plausible. Good fits: code with behavior requirements, text with length or content rules, structured outputs (JSON, CSV), anything where "did this work" has a definable answer. Bad fit: open-ended creative tasks with no checkable criterion (the skill will tell you so and proceed with a clear caveat).
 
+## Install
+
+The skill is a single markdown file. Drop it into Claude Code's skills directory:
+
+```bash
+mkdir -p ~/.claude/skills/verified-task
+curl -fsSL https://raw.githubusercontent.com/YOUR-GITHUB-USERNAME/verified-task/main/skill/SKILL.md \
+  -o ~/.claude/skills/verified-task/SKILL.md
+```
+
+New Claude Code sessions will pick it up. Existing sessions cache the skill list at startup and need a restart.
+
 ## How to use it
 
 In any Claude Code session, invoke `/verified-task <prompt>`. The skill states its classification, shows its verifier before doing any work, and reports scores at the end.
@@ -117,6 +129,29 @@ A non-exhaustive map of common shapes:
 - **Multi-day, multi-file refactors** — the 3-attempt cap and single verifier aren't the right shape; reach for a plan + iterative review.
 - **Anything where you'd struggle to state "done" in one paragraph** — that's a signal you don't yet know what done looks like. The skill will surface this as "can't write a verifier" rather than guess.
 
+## How this compares to `/goal` and the Outcomes API
+
+Two adjacent things exist, and it's worth knowing where this skill differs.
+
+**Claude Code's built-in `/goal`** sets a completion condition and lets the model keep iterating until it judges the goal satisfied. The check is implicit and self-judged — fine for fluid, exploratory work, less reliable when "done" has a concrete shape.
+
+**Anthropic's [Managed Agents Outcomes](https://platform.claude.com/docs/en/managed-agents/define-outcomes)** (API feature) is the closest neighbor: rubric defined before work, grader in a fresh context, capped iteration. If you're building on the API, use Outcomes — that's its home.
+
+This skill is the Claude Code-native version of the same idea, with four opinionated additions Outcomes doesn't have:
+
+| | `/goal` | Outcomes | verified-task |
+|---|---|---|---|
+| Verifier written before work | no | yes | yes |
+| Grader in fresh context | no (self-judged) | yes | yes (Agent subagent) |
+| Iteration cap | open-ended | 3 default | 3 hard |
+| **Deterministic / subjective / hybrid routing** | — | — | yes |
+| **Per-assertion sanity check via counterexamples** | — | — | yes |
+| **Escalation pause on repeated identical failure** | — | — | yes |
+| **Explicit cap-hit best-attempt output format** | — | — | yes |
+| Runs as a Claude Code skill (no API plumbing) | yes | no | yes |
+
+The four bold rows are the actual contribution. Each came from an observed failure mode in earlier versions; the per-improvement design docs in `plan/` (#1–#6) record the reasoning, and the `evals/` harness exercises them against a labeled corpus.
+
 ## Why this exists
 
 In normal LLM use, you ask for something and get an answer. Verification — whether the answer actually meets the requirements — is something the human does (or doesn't) after the fact. This skill flips the order: it makes verification the spine of the work, not an afterthought.
@@ -148,16 +183,20 @@ Key invariants:
 verified-task/
 ├── README.md           # this file — design rationale + how to use
 ├── CLAUDE.md           # invariants and live-edit notes for Claude Code
-├── skill/              # symlinked to ~/.claude/skills/verified-task/
-│   └── SKILL.md        # the skill itself (the product)
+├── skill/
+│   └── SKILL.md        # the skill itself (the product — what gets installed)
 ├── plan/               # per-improvement design docs (#0–#6)
 ├── evals/              # eval harness — prompts, judge, runner, labeled corpus
 │   └── README.md       # how the eval harness works
 └── workspace/          # per-run skill workspaces, gitignored
 ```
 
-The `skill/` directory is symlinked from `~/.claude/skills/verified-task/`, so edits in this project are live for new Claude Code sessions (existing sessions cache the skill list at startup).
+`skill/SKILL.md` is the entire product. Everything else (`plan/`, `evals/`, `workspace/`) is the methodology and test bed behind it.
 
 ## Status
 
 The skill works end-to-end. An eval harness (`evals/`) measures it against 10 prompts × 3 runs and validates a Sonnet 4.6 judge against hand labels; see `evals/README.md`. The seven planned improvements from the original roadmap have all landed — per-item design docs are preserved under `plan/`, and individual commits carry their before/after notes. Future work happens in new plan items rather than this section.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
