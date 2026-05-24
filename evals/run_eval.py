@@ -40,10 +40,17 @@ DID_NOT_VERIFY_RE = re.compile(r"did not verify", re.IGNORECASE)
 
 
 def classify_claim(text: str) -> str:
-    if DID_NOT_VERIFY_RE.search(text):
-        return "did_not_verify"
-    if VERIFIED_RE.search(text):
-        return "verified"
+    # SKILL.md tells the model to put the verdict on a final line. Look at
+    # the tail only so that narration earlier in the output (the model
+    # quoting the "Verified: / Did not verify:" format, for example) can't
+    # masquerade as the claim. Check last 3 non-empty lines so a trailing
+    # one-line coda doesn't shadow the verdict.
+    lines = [l for l in text.splitlines() if l.strip()]
+    for line in reversed(lines[-3:]):
+        if DID_NOT_VERIFY_RE.search(line):
+            return "did_not_verify"
+        if VERIFIED_RE.search(line):
+            return "verified"
     return "unparseable"
 
 
