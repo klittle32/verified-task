@@ -6,11 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A single Claude Code skill (`verified-task`) plus its design doc. There is no application, no build, no test runner. The "code" is `skill/SKILL.md` — a markdown prompt that the Claude Code harness loads as an invocable skill.
 
-## How edits become live
+## How to test a change
 
-`skill/` is symlinked from `~/.claude/skills/verified-task/`, so saving `skill/SKILL.md` makes the change available to any **new** Claude Code session. Existing sessions cache the skill list at startup and will not see edits until restarted. There is nothing to compile, install, or reload.
-
-To test a change: open a fresh Claude Code session and run `/verified-task <prompt>` from any directory.
+Edits to `skill/SKILL.md` need to reach `~/.claude/skills/verified-task/SKILL.md` before testing. Open a fresh Claude Code session and run `/verified-task <prompt>` from any directory. Existing sessions cache the skill list at startup and need a restart.
 
 ## Conceptual invariants
 
