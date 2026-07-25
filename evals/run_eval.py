@@ -162,7 +162,7 @@ def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--prompts", default=str(EVALS_DIR / "prompts.jsonl"))
     p.add_argument("--runs", type=int, default=3, help="N runs per prompt (default: 3)")
-    p.add_argument("--model", default="claude-opus-4-7")
+    p.add_argument("--model", default="claude-opus-5")
     p.add_argument("--filter", default=None, help="Only prompts whose id contains this substring")
     p.add_argument("--dry-run", action="store_true", help="List prompts without invoking the SDK")
     args = p.parse_args(argv)

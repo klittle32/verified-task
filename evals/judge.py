@@ -16,8 +16,10 @@ Two modes:
       passes — if the judge can't reproduce hand labels, eval results aren't
       trustworthy.
 
-Model: defaults to claude-sonnet-4-6 (one step down from the skill's opus-4-7,
+Model: defaults to claude-sonnet-5 (one step down from the skill's opus-5,
 per the plan's "strong but independent" requirement). Override with --model.
+Upgrading either model invalidates prior agreement results — re-run `validate`
+before trusting any `judge` output on a new judge model.
 """
 
 from __future__ import annotations
@@ -231,7 +233,7 @@ async def cmd_validate(args: argparse.Namespace) -> int:
 
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--model", default="claude-sonnet-4-6")
+    p.add_argument("--model", default="claude-sonnet-5")
     p.add_argument("--prompts", default=str(EVALS_DIR / "prompts.jsonl"))
     sub = p.add_subparsers(dest="cmd", required=True)
 

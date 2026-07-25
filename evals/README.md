@@ -15,7 +15,7 @@ for the design rationale.
   carefully and re-validate.
 - `run_eval.py` — runs the skill against `prompts.jsonl` and writes
   `results/<timestamp>.jsonl`.
-- `judge.py` — strong-model judge (Sonnet 4.6) with two subcommands: `judge`
+- `judge.py` — strong-model judge (Sonnet 5) with two subcommands: `judge`
   (verdict every row in a results file) and `validate` (agreement vs.
   `labeled.jsonl`, gated on `--threshold`).
 - `prepare_labels.py` — interactive labeler. Walks through result rows,
@@ -56,11 +56,26 @@ prompt-set revision.
 
 ## Cost notes
 
-- Skill run: variable, dominated by Opus and any subagent judge spawns the
-  skill itself uses. Smoke test single run: ~$0.30–0.60.
-- Strong-model judge: ~$0.02 per row on Sonnet.
-- Full pass at N=3 runs × 10 prompts: roughly $10 for the skill +
-  $0.50 for the judge.
+Both scripts drive the skill through `claude-agent-sdk`, which spawns the
+Claude Code CLI and inherits its credentials. With a Claude subscription login
+and no `ANTHROPIC_API_KEY` set, runs draw on the subscription's rate limits
+rather than metered API billing — so the `total_cost_usd` recorded in results
+is the SDK's **cost-equivalent estimate**, not money charged. Budget these runs
+against plan throughput and wall-clock, not dollars.
+
+An exported `ANTHROPIC_API_KEY` (or a logged-in `ant` CLI profile) outranks the
+subscription credential and *would* bill the API. Check with `ant auth status`
+before a long pass if you're unsure which credential is active.
+
+Observed magnitudes (cost-equivalent):
+
+- Skill run: dominated by the worker model plus any subagent judge spawns the
+  skill itself makes. Opus 4.7 averaged ~$0.46 / 105s / 11.7 turns over 30 runs;
+  one Opus 5 smoke run measured ~$0.61 / 108s / 18 turns.
+- Strong-model judge: ~$0.02 per row on Sonnet 5 (31-row `validate` pass
+  measured $0.69 total, ~90s).
+- Full pass at N=3 runs × 10 prompts: roughly 50–60 min wall-clock for the
+  skill, plus ~1 min for the judge.
 
 ## Layout
 
